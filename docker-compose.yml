@@ -1,0 +1,19 @@
+services:
+  freelancermanager-db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: freelancer
+      POSTGRES_PASSWORD: freelancer
+      POSTGRES_DB: freelancemanager
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+  freelancermanager-valkey:
+    image: valkey/valkey:8.0-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
