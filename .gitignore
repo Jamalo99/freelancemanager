@@ -26,3 +26,6 @@ Thumbs.db
 
 # Prisma
 prisma/migrations/dev.db
+
+#CLAUDE
+CONTEXT.md
