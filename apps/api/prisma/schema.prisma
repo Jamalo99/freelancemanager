@@ -1,0 +1,195 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Tenant {
+  id           String           @id @default(cuid())
+  name         String
+  slug         String           @unique
+  plan         Plan             @default(FREE)
+  logoUrl      String?
+  primaryColor String           @default("#6366F1")
+  users        User[]
+  clients      Client[]
+  projects     Project[]
+  invoices     Invoice[]
+  contracts    Contract[]
+  timeEntries  TimeEntry[]
+  magicLinks   MagicLinkToken[]
+  createdAt    DateTime         @default(now())
+}
+
+model User {
+  id           String      @id @default(cuid())
+  tenantId     String
+  tenant       Tenant      @relation(fields: [tenantId], references: [id])
+  email        String      @unique
+  name         String
+  role         Role        @default(OWNER)
+  passwordHash String?
+  timeEntries  TimeEntry[]
+  createdAt    DateTime    @default(now())
+}
+
+model Client {
+  id             String                @id @default(cuid())
+  tenantId       String
+  tenant         Tenant                @relation(fields: [tenantId], references: [id])
+  name           String
+  email          String
+  company        String?
+  vatNumber      String?
+  address        String?
+  phone          String?
+  projects       Project[]
+  invoices       Invoice[]
+  contracts      Contract[]
+  documents      Document[]
+  portalSessions ClientPortalSession[]
+  magicLinks     MagicLinkToken[]
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  tenantId    String
+  tenant      Tenant        @relation(fields: [tenantId], references: [id])
+  clientId    String
+  client      Client        @relation(fields: [clientId], references: [id])
+  name        String
+  status      ProjectStatus @default(ACTIVE)
+  hourlyRate  Decimal?
+  budget      Decimal?
+  startDate   DateTime?
+  endDate     DateTime?
+  timeEntries TimeEntry[]
+  tasks       Task[]
+  contracts   Contract[]
+}
+
+model Invoice {
+  id        String        @id @default(cuid())
+  tenantId  String
+  tenant    Tenant        @relation(fields: [tenantId], references: [id])
+  clientId  String
+  client    Client        @relation(fields: [clientId], references: [id])
+  number    String        @unique
+  status    InvoiceStatus @default(DRAFT)
+  issueDate DateTime
+  dueDate   DateTime
+  subtotal  Decimal
+  taxRate   Decimal       @default(0)
+  taxAmount Decimal
+  total     Decimal
+  currency  String        @default("CHF")
+  notes     String?
+  pdfUrl    String?
+  items     InvoiceItem[]
+}
+
+model Contract {
+  id        String         @id @default(cuid())
+  tenantId  String
+  tenant    Tenant         @relation(fields: [tenantId], references: [id])
+  clientId  String
+  client    Client         @relation(fields: [clientId], references: [id])
+  projectId String?
+  project   Project?       @relation(fields: [projectId], references: [id])
+  title     String
+  status    ContractStatus @default(DRAFT)
+  pdfUrl    String?
+  signedAt  DateTime?
+  content   Json
+}
+
+model TimeEntry {
+  id          String   @id @default(cuid())
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id])
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id])
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  description String?
+  date        DateTime
+  hours       Decimal
+  billable    Boolean  @default(true)
+}
+
+model MagicLinkToken {
+  id        String    @id @default(cuid())
+  clientId  String
+  client    Client    @relation(fields: [clientId], references: [id])
+  tenantId  String
+  tenant    Tenant    @relation(fields: [tenantId], references: [id])
+  token     String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+// Stub models — will be expanded in their respective modules
+model Document {
+  id       String @id @default(cuid())
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id])
+}
+
+model ClientPortalSession {
+  id       String @id @default(cuid())
+  clientId String
+  client   Client @relation(fields: [clientId], references: [id])
+}
+
+model InvoiceItem {
+  id        String  @id @default(cuid())
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id])
+}
+
+model Task {
+  id        String  @id @default(cuid())
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id])
+}
+
+enum Plan {
+  FREE
+  PRO
+  AGENCY
+}
+
+enum Role {
+  OWNER
+  MEMBER
+}
+
+enum ProjectStatus {
+  ACTIVE
+  PAUSED
+  COMPLETED
+  ARCHIVED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PARTIALLY_PAID
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum ContractStatus {
+  DRAFT
+  SENT
+  SIGNED
+  EXPIRED
+}
