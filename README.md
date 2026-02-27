@@ -163,4 +163,13 @@ Roles: `OWNER` · `MEMBER`
 
 ## License
 
-Private — all rights reserved.
+This project is released for **personal and private use only**.
+
+You are free to use, study, and modify this code for private, non-commercial purposes.
+
+You are **not** allowed to:
+- Sell this software or any derivative work
+- Redistribute it as your own product or project
+- Claim authorship of the original codebase
+
+All rights reserved.
